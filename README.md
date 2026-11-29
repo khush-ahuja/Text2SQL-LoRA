@@ -2,6 +2,9 @@
 
 [![tests](https://github.com/khush-ahuja/Text2SQL-LoRA/actions/workflows/tests.yml/badge.svg)](https://github.com/khush-ahuja/Text2SQL-LoRA/actions/workflows/tests.yml)
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/khush-ahuja/Text2SQL-LoRA/blob/main/colab_train.ipynb)
+[![Model on Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Model-qwen2.5--0.5b--text2sql--lora-yellow)](https://huggingface.co/khush-ahuja/qwen2.5-0.5b-text2sql-lora)
+
+**▶ Try it: [huggingface.co/spaces/khush-ahuja/text2sql-lora](https://huggingface.co/spaces/khush-ahuja/text2sql-lora)** (compare the model before and after fine-tuning on your own schema) · **Adapter: [khush-ahuja/qwen2.5-0.5b-text2sql-lora](https://huggingface.co/khush-ahuja/qwen2.5-0.5b-text2sql-lora)**
 
 Fine-tuning a small open LLM (**Qwen2.5-0.5B-Instruct**) to turn questions into SQL with **LoRA** on a single T4 GPU, and measuring whether it actually got better.
 
@@ -22,6 +25,7 @@ SQL:      SELECT COUNT(*) FROM head WHERE age > 56
 | **Qwen2.5-0.5B-Instruct + LoRA** | **8.8M (1.75%)** | **86.5%** | **74.9%** | **99.0%** |
 
 - **+35.8 points** of execution accuracy over the same model before fine-tuning, and **+29.2 points over a model 6x its size**.
+- A second run on 29 Nov 2026 with the same settings, the one published on the Hugging Face Hub, scored **84.9%** execution accuracy (74.0% exact match, 98.8% valid SQL): the gain holds across runs, with about 1.6 points of run-to-run variation.
 - Training: 20,000 examples, 1 epoch, LoRA rank 16 on all attention and MLP projections, **18.8 minutes** on a single T4 GPU (16 GB). Train loss went from 0.148 to 0.036. Details in [`results/`](results/).
 
 **What the numbers do and don't mean.** Looking at the predictions (`eval_samples.jsonl`):
@@ -52,7 +56,7 @@ Every prediction is saved to `eval_samples.jsonl` for error analysis.
 
 ## Run it
 
-**Colab (T4 GPU, about 25 minutes):** click the badge above, then Runtime → Run all.
+**Colab (T4 GPU, about 25 minutes):** click the badge above, then Runtime → Run all. The last-but-one cell publishes the adapter to the Hugging Face Hub with a model card built from that run's `eval.json` (`push_to_hub.py`; needs an `HF_TOKEN` secret with write access).
 
 **Locally (GPU):**
 ```bash
