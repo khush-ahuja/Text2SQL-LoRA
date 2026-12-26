@@ -1,0 +1,158 @@
+{
+ "date": "2026-12-27",
+ "n_test": 500,
+ "adapter": "khush-ahuja/qwen2.5-0.5b-text2sql-lora",
+ "models": {
+  "Qwen/Qwen2.5-0.5B-Instruct": {
+   "zero_shot": {
+    "n_scored": 489,
+    "execution_accuracy": 0.5072,
+    "exact_match": 0.4458,
+    "valid_sql": 0.9427,
+    "skipped_bad_gold": 11,
+    "schema_seen_in_training": {
+     "n_scored": 26,
+     "execution_accuracy": 0.4615,
+     "exact_match": 0.4615,
+     "valid_sql": 0.9231,
+     "skipped_bad_gold": 0
+    },
+    "schema_unseen": {
+     "n_scored": 463,
+     "execution_accuracy": 0.5097,
+     "exact_match": 0.4449,
+     "valid_sql": 0.9438,
+     "skipped_bad_gold": 11
+    }
+   },
+   "3_shot": {
+    "n_scored": 489,
+    "execution_accuracy": 0.4908,
+    "exact_match": 0.4581,
+    "valid_sql": 0.9305,
+    "skipped_bad_gold": 11,
+    "schema_seen_in_training": {
+     "n_scored": 26,
+     "execution_accuracy": 0.4615,
+     "exact_match": 0.4615,
+     "valid_sql": 0.9231,
+     "skipped_bad_gold": 0
+    },
+    "schema_unseen": {
+     "n_scored": 463,
+     "execution_accuracy": 0.4924,
+     "exact_match": 0.4579,
+     "valid_sql": 0.9309,
+     "skipped_bad_gold": 11
+    }
+   },
+   "8_shot": {
+    "n_scored": 489,
+    "execution_accuracy": 0.5603,
+    "exact_match": 0.4908,
+    "valid_sql": 0.9387,
+    "skipped_bad_gold": 11,
+    "schema_seen_in_training": {
+     "n_scored": 26,
+     "execution_accuracy": 0.5385,
+     "exact_match": 0.5,
+     "valid_sql": 0.9231,
+     "skipped_bad_gold": 0
+    },
+    "schema_unseen": {
+     "n_scored": 463,
+     "execution_accuracy": 0.5616,
+     "exact_match": 0.4903,
+     "valid_sql": 0.9395,
+     "skipped_bad_gold": 11
+    }
+   },
+   "lora": {
+    "n_scored": 489,
+    "execution_accuracy": 0.8487,
+    "exact_match": 0.7403,
+    "valid_sql": 0.9877,
+    "skipped_bad_gold": 11,
+    "schema_seen_in_training": {
+     "n_scored": 26,
+     "execution_accuracy": 0.7692,
+     "exact_match": 0.7692,
+     "valid_sql": 0.9615,
+     "skipped_bad_gold": 0
+    },
+    "schema_unseen": {
+     "n_scored": 463,
+     "execution_accuracy": 0.8531,
+     "exact_match": 0.7387,
+     "valid_sql": 0.9892,
+     "skipped_bad_gold": 11
+    }
+   }
+  },
+  "Qwen/Qwen2.5-3B-Instruct": {
+   "zero_shot": {
+    "n_scored": 489,
+    "execution_accuracy": 0.5726,
+    "exact_match": 0.5767,
+    "valid_sql": 0.9714,
+    "skipped_bad_gold": 11,
+    "schema_seen_in_training": {
+     "n_scored": 26,
+     "execution_accuracy": 0.5,
+     "exact_match": 0.5769,
+     "valid_sql": 0.9231,
+     "skipped_bad_gold": 0
+    },
+    "schema_unseen": {
+     "n_scored": 463,
+     "execution_accuracy": 0.5767,
+     "exact_match": 0.5767,
+     "valid_sql": 0.9741,
+     "skipped_bad_gold": 11
+    }
+   },
+   "3_shot": {
+    "n_scored": 489,
+    "execution_accuracy": 0.5726,
+    "exact_match": 0.5767,
+    "valid_sql": 0.9693,
+    "skipped_bad_gold": 11,
+    "schema_seen_in_training": {
+     "n_scored": 26,
+     "execution_accuracy": 0.5385,
+     "exact_match": 0.6538,
+     "valid_sql": 0.9615,
+     "skipped_bad_gold": 0
+    },
+    "schema_unseen": {
+     "n_scored": 463,
+     "execution_accuracy": 0.5745,
+     "exact_match": 0.5724,
+     "valid_sql": 0.9698,
+     "skipped_bad_gold": 11
+    }
+   },
+   "8_shot": {
+    "n_scored": 489,
+    "execution_accuracy": 0.6094,
+    "exact_match": 0.5849,
+    "valid_sql": 0.9755,
+    "skipped_bad_gold": 11,
+    "schema_seen_in_training": {
+     "n_scored": 26,
+     "execution_accuracy": 0.5769,
+     "exact_match": 0.6538,
+     "valid_sql": 1.0,
+     "skipped_bad_gold": 0
+    },
+    "schema_unseen": {
+     "n_scored": 463,
+     "execution_accuracy": 0.6112,
+     "exact_match": 0.581,
+     "valid_sql": 0.9741,
+     "skipped_bad_gold": 11
+    }
+   }
+  }
+ }
+}
