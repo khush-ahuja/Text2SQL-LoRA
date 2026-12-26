@@ -1,7 +1,7 @@
 import pytest
 
-from text2sql.data import SYSTEM, collate, encode, messages, split_of
-from text2sql.metrics import summarize
+from text2sql.data import SYSTEM, collate, encode, messages, schema_key, split_of
+from text2sql.metrics import by_schema, summarize
 
 
 class FakeTokenizer:
@@ -67,3 +67,22 @@ def test_summarize_skips_bad_gold():
          {"correct": None, "exact": False, "valid": True}]
     assert summarize(s) == {"n_scored": 2, "execution_accuracy": 0.5, "exact_match": 0.5, "valid_sql": 0.5,
                             "skipped_bad_gold": 1}
+
+
+def test_few_shot_examples_come_before_the_question():
+    shots = [{"question": "q1", "context": "CREATE TABLE a (x INTEGER)", "answer": "SELECT x FROM a"}]
+    m = messages("q2", "CREATE TABLE b (y INTEGER)", shots=shots)
+    assert [x["role"] for x in m] == ["system", "user", "assistant", "user"]
+    assert m[2]["content"] == "SELECT x FROM a" and "q2" in m[-1]["content"]
+    assert messages("q2", "c", shots=[]) == messages("q2", "c")
+
+
+def test_scores_are_split_by_seen_and_unseen_schema():
+    row = {"exact": True, "valid": True}
+    samples = [{"context": "CREATE TABLE a (x INTEGER)", "correct": True, **row},
+               {"context": "create table  A (x integer)", "correct": False, **row},
+               {"context": "CREATE TABLE b (y INTEGER)", "correct": True, **row}]
+    out = by_schema(samples, {schema_key("CREATE TABLE a (x INTEGER)")})
+    assert out["schema_seen_in_training"]["execution_accuracy"] == 0.5
+    assert out["schema_unseen"] == {"n_scored": 1, "execution_accuracy": 1.0, "exact_match": 1.0, "valid_sql": 1.0,
+                                    "skipped_bad_gold": 0}
