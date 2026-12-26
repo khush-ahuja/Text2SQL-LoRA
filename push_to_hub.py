@@ -24,13 +24,13 @@ def model_card(repo: str, run: Path) -> str:
     ev = json.loads((run / "eval.json").read_text())
     tr = json.loads((run / "train_summary.json").read_text())
     base, lora = ev["base"], ev["lora"]
-    rows = [f"| {ev['base_model'].split('/')[-1]} (no fine-tuning) | 0 | {pct(base['execution_accuracy'])} | "
+    rows = [f"| {ev['base_model'].split('/')[-1]} (prompted zero-shot) | 0 | {pct(base['execution_accuracy'])} | "
             f"{pct(base['exact_match'])} | {pct(base['valid_sql'])} |"]
     if BASELINE_3B.exists():
         b3 = json.loads(BASELINE_3B.read_text())
         if b3.get("n_test") == ev["n_test"]:
             m = b3["base"]
-            rows.append(f"| {b3['base_model'].split('/')[-1]} (no fine-tuning, 6x larger) | 0 | "
+            rows.append(f"| {b3['base_model'].split('/')[-1]} (prompted zero-shot, 6x larger) | 0 | "
                         f"{pct(m['execution_accuracy'])} | {pct(m['exact_match'])} | {pct(m['valid_sql'])} |")
     share = 100 * tr["trainable_params"] / tr["total_params"]
     rows.append(f"| **This adapter** | **{tr['trainable_params'] / 1e6:.1f}M ({share:.2f}%)** | "
