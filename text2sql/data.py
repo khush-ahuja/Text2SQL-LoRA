@@ -10,8 +10,13 @@ def user_prompt(question: str, context: str) -> str:
     return f"Schema:\n{context}\n\nQuestion: {question}"
 
 
-def messages(question: str, context: str, answer: str | None = None) -> list[dict]:
-    msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user_prompt(question, context)}]
+def messages(question: str, context: str, answer: str | None = None, shots: list[dict] | None = None) -> list[dict]:
+    """Chat messages for one question. shots are solved training examples shown as earlier turns."""
+    msgs = [{"role": "system", "content": SYSTEM}]
+    for s in shots or []:
+        msgs += [{"role": "user", "content": user_prompt(s["question"], s["context"])},
+                 {"role": "assistant", "content": s["answer"]}]
+    msgs.append({"role": "user", "content": user_prompt(question, context)})
     if answer is not None:
         msgs.append({"role": "assistant", "content": answer})
     return msgs
@@ -36,6 +41,11 @@ def load_splits(n_train: int | None = None, n_test: int | None = None, seed: int
     if n_test:
         test = test.select(range(min(n_test, len(test))))
     return train, test
+
+
+def schema_key(context: str) -> str:
+    """Schema text without case or spacing differences, to tell whether a schema was seen in training."""
+    return " ".join(context.lower().split())
 
 
 def _ids(tokenizer, msgs, **kw) -> list[int]:
