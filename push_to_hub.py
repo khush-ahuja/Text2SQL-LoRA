@@ -4,7 +4,7 @@
     python push_to_hub.py --run runs/qwen05b-lora --dry-run   # write the model card only
 
 The card's numbers come from eval.json and train_summary.json in the run folder, so what is published is
-exactly what that run measured. The 3B zero-shot baseline comes from results/eval_qwen3b_zero_shot.json,
+exactly what that run measured. The prompted baselines come from results/eval_few_shot.json,
 scored with the same harness on the same 500 questions.
 """
 import argparse
@@ -13,7 +13,7 @@ import os
 from pathlib import Path
 
 GITHUB = "https://github.com/khush-ahuja/Text2SQL-LoRA"
-BASELINE_3B = Path(__file__).parent / "results" / "eval_qwen3b_zero_shot.json"
+BASELINES = Path(__file__).parent / "results" / "eval_few_shot.json"
 
 
 def pct(x: float) -> str:
@@ -24,16 +24,20 @@ def model_card(repo: str, run: Path) -> str:
     ev = json.loads((run / "eval.json").read_text())
     tr = json.loads((run / "train_summary.json").read_text())
     base, lora = ev["base"], ev["lora"]
-    rows = [f"| {ev['base_model'].split('/')[-1]} (prompted zero-shot) | 0 | {pct(base['execution_accuracy'])} | "
-            f"{pct(base['exact_match'])} | {pct(base['valid_sql'])} |"]
-    if BASELINE_3B.exists():
-        b3 = json.loads(BASELINE_3B.read_text())
-        if b3.get("n_test") == ev["n_test"]:
-            m = b3["base"]
-            rows.append(f"| {b3['base_model'].split('/')[-1]} (prompted zero-shot, 6x larger) | 0 | "
-                        f"{pct(m['execution_accuracy'])} | {pct(m['exact_match'])} | {pct(m['valid_sql'])} |")
+    def row(name: str, r: dict) -> str:
+        return f"| {name} | {pct(r['execution_accuracy'])} | {pct(r['exact_match'])} | {pct(r['valid_sql'])} |"
+
+    rows = [row(f"{ev['base_model'].split('/')[-1]}, no examples", base)]
+    if BASELINES.exists():
+        b = json.loads(BASELINES.read_text())
+        if b["n_test"] == ev["n_test"]:
+            for name, r in b["models"].items():
+                short = name.split("/")[-1]
+                if name != ev["base_model"]:
+                    rows.append(row(f"{short}, no examples", r["zero_shot"]))
+                rows.append(row(f"{short}, 8 examples in the prompt", r["8_shot"]))
     share = 100 * tr["trainable_params"] / tr["total_params"]
-    rows.append(f"| **This adapter** | **{tr['trainable_params'] / 1e6:.1f}M ({share:.2f}%)** | "
+    rows.append(f"| **This adapter** ({tr['trainable_params'] / 1e6:.1f}M parameters trained, {share:.2f}%) | "
                 f"**{pct(lora['execution_accuracy'])}** | **{pct(lora['exact_match'])}** | "
                 f"**{pct(lora['valid_sql'])}** |")
     table = "\n".join(rows)
@@ -64,10 +68,10 @@ Code, training and evaluation: [{GITHUB.removeprefix('https://')}]({GITHUB})
 ## Results
 
 {ev['n_test']} held-out questions ({lora['n_scored']} scored; {lora['skipped_bad_gold']} skipped because
-their reference SQL does not run), same prompt and greedy decoding for every model:
+their reference SQL does not run), same questions and greedy decoding for every model:
 
-| Model | Params trained | Execution accuracy | Exact match | Valid SQL |
-|---|---|---|---|---|
+| Model | Execution accuracy | Exact match | Valid SQL |
+|---|---|---|---|
 {table}
 
 **Execution accuracy** runs the predicted and reference queries on three differently seeded SQLite databases built

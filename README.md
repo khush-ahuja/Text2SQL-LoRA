@@ -16,24 +16,27 @@ SQL:      SELECT COUNT(*) FROM head WHERE age > 56
 
 ## Results
 
-500 held-out questions (489 scored; 11 skipped because their gold SQL doesn't run), same prompt and greedy decoding for every model, scored on a single T4 GPU on 25 Nov 2026:
+500 held-out questions (489 scored; 11 skipped because their gold SQL doesn't run), greedy decoding for every model, one T4 GPU:
 
-| Model | Params trained | Execution accuracy | Exact match | Valid SQL |
+| Model | Examples in the prompt | Execution accuracy | Exact match | Valid SQL |
 |---|---|---|---|---|
-| Qwen2.5-0.5B-Instruct (zero-shot) | 0 | 50.7% | 44.6% | 94.3% |
-| Qwen2.5-3B-Instruct (zero-shot, 6x larger) | 0 | 57.3% | 57.7% | 97.1% |
-| **Qwen2.5-0.5B-Instruct + LoRA** | **8.8M (1.75%)** | **86.5%** | **74.9%** | **99.0%** |
+| Qwen2.5-0.5B-Instruct | 0 | 50.7% | 44.6% | 94.3% |
+| Qwen2.5-0.5B-Instruct | 8 | 56.0% | 49.1% | 93.9% |
+| Qwen2.5-3B-Instruct (6x larger) | 0 | 57.3% | 57.7% | 97.1% |
+| Qwen2.5-3B-Instruct (6x larger) | 8 | 60.9% | 58.5% | 97.5% |
+| **Qwen2.5-0.5B-Instruct + LoRA** (published adapter) | **0** | **84.9%** | **74.0%** | **98.8%** |
 
-- **+35.8 points** of execution accuracy over the same model before fine-tuning, and **+29.2 points over a model 6x its size prompted zero-shot**.
-- A second run on 29 Nov 2026 with the same settings, the one published on the Hugging Face Hub, scored **84.9%** execution accuracy (74.0% exact match, 98.8% valid SQL): the gain holds across runs, with about 1.6 points of run-to-run variation.
+- **Training beats prompting here.** Eight solved examples in the prompt add 5 points to the 0.5B model and 4 to the 3B one. Fine-tuning 1.75% of the small model's weights (8.8M parameters) adds 34, which leaves it 24 points ahead of the best 3B result. Three examples helped neither model ([`results/eval_few_shot.json`](results/eval_few_shot.json), 27 Dec 2026).
+- **It is not remembering table layouts.** 463 of the 489 test questions use a schema that never appears in training. On those the adapter scores **85.3%**.
+- The first training run, with the same settings, scored 86.5% ([`results/eval.json`](results/eval.json)). The published one scored 84.9%, so expect about 2 points of variation between runs.
 - Training: 20,000 examples, 1 epoch, LoRA rank 16 on all attention and MLP projections, **18.8 minutes** on a single T4 GPU (16 GB). Train loss went from 0.148 to 0.036. Details in [`results/`](results/).
 
 **What the numbers do and don't mean.** Looking at the predictions (`eval_samples.jsonl`):
 
-- The 3B model gets no examples and no training, while the 0.5B model has seen 20,000. The comparison says that a small amount of training beats size alone on this dataset. It does not say that a 0.5B model is better than a 3B one: solved examples in the prompt would help the 3B model too, and how much is not measured yet. `evaluate.py --shots 0 3 8` and [`baselines_colab.ipynb`](baselines_colab.ipynb) are there to measure it.
+- The 0.5B model has seen 20,000 examples from this dataset and the 3B model at most eight. The comparison says that a small amount of training beats size and prompting on this dataset. It does not say that a 0.5B model is better than a 3B one in general. A fine-tuned 3B model was not tested, and only one fixed set of examples was tried in the prompt. Reproduce it with `evaluate.py --shots 0 3 8` or [`baselines_colab.ipynb`](baselines_colab.ipynb).
 - Part of the gain is the model learning this dataset's conventions, for example copying the question's literal values exactly as written (`"april 2"` rather than reformatting it to `'04-02'`). That is real improvement on this data, but it would transfer less to a database with different conventions.
-- Many of the remaining 66 "failures" are noise in the reference SQL, which is derived from WikiSQL. For example, "What year had the chassis March 762?" has the reference answer `SELECT COUNT(year) ...`, and the model's `SELECT year ...` is marked wrong.
-- Only 5 of the LoRA model's 489 queries were invalid SQL.
+- Many of the first run's 66 "failures" are noise in the reference SQL, which is derived from WikiSQL. For example, "What year had the chassis March 762?" has the reference answer `SELECT COUNT(year) ...`, and the model's `SELECT year ...` is marked wrong.
+- In that run only 5 of the 489 queries were invalid SQL.
 
 ## How it works
 
